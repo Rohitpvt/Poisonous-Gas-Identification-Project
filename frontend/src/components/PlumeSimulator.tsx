@@ -75,6 +75,7 @@ export const PlumeSimulator: React.FC = () => {
                 type="range"
                 min="5"
                 max="200"
+                aria-label="Current NH3 baseline in micrograms per cubic meter"
                 value={currentNh3}
                 onChange={(e) => setCurrentNh3(Number(e.target.value))}
                 className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-brand-primary"
@@ -92,6 +93,7 @@ export const PlumeSimulator: React.FC = () => {
                 min="0.2"
                 max="8.0"
                 step="0.1"
+                aria-label="Current CO baseline in milligrams per cubic meter"
                 value={currentCo}
                 onChange={(e) => setCurrentCo(Number(e.target.value))}
                 className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-brand-primary"
@@ -113,6 +115,7 @@ export const PlumeSimulator: React.FC = () => {
                 min="0"
                 max="360"
                 step="5"
+                aria-label="Wind direction in degrees"
                 value={windDirection}
                 onChange={(e) => setWindDirection(Number(e.target.value))}
                 className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-brand-primary"
@@ -130,6 +133,7 @@ export const PlumeSimulator: React.FC = () => {
                 min="0.2"
                 max="12.0"
                 step="0.2"
+                aria-label="Wind speed in meters per second"
                 value={windSpeed}
                 onChange={(e) => setWindSpeed(Number(e.target.value))}
                 className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-brand-primary"
@@ -148,6 +152,7 @@ export const PlumeSimulator: React.FC = () => {
                 type="range"
                 min="5"
                 max="45"
+                aria-label="Ambient temperature in degrees Celsius"
                 value={temperature}
                 onChange={(e) => setTemperature(Number(e.target.value))}
                 className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-brand-primary"
@@ -166,6 +171,7 @@ export const PlumeSimulator: React.FC = () => {
                 type="range"
                 min="15"
                 max="95"
+                aria-label="Relative humidity percentage"
                 value={humidity}
                 onChange={(e) => setHumidity(Number(e.target.value))}
                 className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-brand-primary"

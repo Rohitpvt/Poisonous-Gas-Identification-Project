@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Circle, Polygon, Tooltip } from 'react-leaflet';
 import L from 'leaflet';
 import {
@@ -7,6 +7,12 @@ import {
   SATELLITE_PLUMES,
   SAFE_ESCAPE_ZONES
 } from '../data/constants';
+import {
+  CONSENT_EVENT_NAME,
+  getStoredConsent,
+  saveConsent,
+  type ConsentPreferences
+} from '../utils/consent';
 import {
   MapPin,
   Wind,
@@ -80,7 +86,11 @@ const MAP_TILES = {
   }
 };
 
-export const GisMap: React.FC = () => {
+interface GisMapProps {
+  onOpenConsentSettings?: () => void;
+}
+
+export const GisMap: React.FC<GisMapProps> = ({ onOpenConsentSettings }) => {
   // State
   const [selectedSiteId, setSelectedSiteId] = useState<string>('ghazipur');
   const [windAngle, setWindAngle] = useState<number>(130);
@@ -88,6 +98,19 @@ export const GisMap: React.FC = () => {
   const [activeTileKey, setActiveTileKey] = useState<keyof typeof MAP_TILES>('osm');
   const [activeScenario, setActiveScenario] = useState<string>('winter_inversion');
   const [showGuide, setShowGuide] = useState<boolean>(true);
+  const [mapsAllowed, setMapsAllowed] = useState<boolean>(() => {
+    const stored = getStoredConsent();
+    return stored ? stored.externalMaps : false;
+  });
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const custom = e as CustomEvent<ConsentPreferences | null>;
+      setMapsAllowed(custom.detail ? custom.detail.externalMaps : false);
+    };
+    window.addEventListener(CONSENT_EVENT_NAME, handler);
+    return () => window.removeEventListener(CONSENT_EVENT_NAME, handler);
+  }, []);
 
   // Layer Visibility Controls
   const [layers, setLayers] = useState({
@@ -183,7 +206,7 @@ export const GisMap: React.FC = () => {
             Delhi Landfill Plumes & <span className="font-serif-italic font-normal text-brand-primary">Atmospheric Dispersion</span>
           </h2>
           <p className="text-text-secondary text-sm mt-1 max-w-3xl leading-relaxed">
-            Visualizing real-time atmospheric gas transport from the <strong>Ghazipur Landfill super-emitter</strong> to the <strong>DPCC Anand Vihar Continuous Ground Station</strong>, overlaid with NASA EMIT & ESA EnMAP satellite observations and exposed residential receptor hubs.
+            Interactive simulation of atmospheric gas dispersion from the <strong>Ghazipur Landfill super-emitter</strong> toward the <strong>DPCC Anand Vihar Ground Station</strong>, overlaid with historical NASA EMIT &amp; ESA EnMAP observations and nearby residential receptor hubs.
           </p>
         </div>
 
@@ -355,6 +378,41 @@ export const GisMap: React.FC = () => {
         {/* Left Column: Leaflet Map (8 cols) */}
         <div className="lg:col-span-8 space-y-4">
           <div className="card-elevated p-2.5 relative overflow-hidden h-[620px] shadow-lg rounded-3xl border border-border-light">
+            {!mapsAllowed ? (
+              <div className="w-full h-full rounded-[20px] bg-surface-light border border-border-light flex flex-col items-center justify-center text-center p-8 space-y-4">
+                <div className="w-14 h-14 rounded-full bg-brand-primary/10 text-brand-primary flex items-center justify-center">
+                  <MapPin className="w-7 h-7" aria-hidden="true" />
+                </div>
+                <div className="max-w-md space-y-2">
+                  <h3 className="text-lg font-bold text-text-primary">
+                    Third-Party Map Tiles Are Disabled
+                  </h3>
+                  <p className="text-xs text-text-secondary leading-relaxed">
+                    To protect your privacy, interactive base maps from OpenStreetMap, HOT, or
+                    OpenTopoMap are only loaded after you consent. Those external servers receive
+                    standard request metadata such as your IP address when loading tiles.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => saveConsent(true)}
+                    className="btn-brand px-5 py-2.5 text-xs font-semibold cursor-pointer"
+                  >
+                    Enable External Map Tiles
+                  </button>
+                  {onOpenConsentSettings && (
+                    <button
+                      type="button"
+                      onClick={onOpenConsentSettings}
+                      className="px-5 py-2.5 rounded-full border border-[#232427] bg-white text-[#232427] text-xs font-semibold hover:bg-surface-light cursor-pointer"
+                    >
+                      Manage Privacy Settings
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
             <MapContainer
               center={[28.6280, 77.3080]}
               zoom={12}
@@ -580,6 +638,7 @@ export const GisMap: React.FC = () => {
                   </Marker>
                 ))}
             </MapContainer>
+            )}
 
             {/* Floating Layer Visibility Pills Overlay (Top Right) */}
             <div className="absolute top-5 right-5 z-20 bg-white/95 backdrop-blur-md p-2.5 rounded-2xl shadow-xl border border-border-light max-w-xs space-y-1.5 text-xs">
@@ -676,6 +735,7 @@ export const GisMap: React.FC = () => {
                   type="range"
                   min="0"
                   max="360"
+                  aria-label="Plume wind direction azimuth in degrees"
                   value={windAngle}
                   onChange={(e) => setWindAngle(Number(e.target.value))}
                   className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-brand-primary"

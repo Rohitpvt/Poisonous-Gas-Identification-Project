@@ -53,24 +53,24 @@ export const Overview: React.FC<OverviewProps> = ({ onExploreSimulator, onExplor
         {/* Live Metrics Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-12 pt-8 border-t border-white/10">
           <div>
-            <div className="text-white/50 text-xs font-medium">DPCC Ground Records</div>
+            <div className="text-white/75 text-xs font-medium">DPCC Ground Records</div>
             <div className="text-2xl sm:text-3xl font-bold text-white mt-1">70,176</div>
             <div className="text-emerald-400 text-[11px] mt-0.5 flex items-center gap-1">
               <span>●</span> 15-min continuous time series
             </div>
           </div>
           <div>
-            <div className="text-white/50 text-xs font-medium">Satellite Plumes Tracked</div>
+            <div className="text-white/75 text-xs font-medium">Satellite Plumes Tracked</div>
             <div className="text-2xl sm:text-3xl font-bold text-white mt-1">23</div>
             <div className="text-brand-accent text-[11px] mt-0.5">NASA EMIT & ESA EnMAP</div>
           </div>
           <div>
-            <div className="text-white/50 text-xs font-medium">Forecasting R² Score</div>
-            <div className="text-2xl sm:text-3xl font-bold text-white mt-1">0.8462</div>
-            <div className="text-white/70 text-[11px] mt-0.5">1-Hour Ahead NH₃ / Benzene</div>
+            <div className="text-white/70 text-xs font-medium">Forecasting R² Score</div>
+            <div className="text-2xl sm:text-3xl font-bold text-white mt-1">0.8400</div>
+            <div className="text-white/80 text-[11px] mt-0.5">1-Hour Ahead NH₃ (Ridge)</div>
           </div>
           <div>
-            <div className="text-white/50 text-xs font-medium">Episode Alert F1</div>
+            <div className="text-white/75 text-xs font-medium">Episode Alert F1</div>
             <div className="text-2xl sm:text-3xl font-bold text-white mt-1">0.9995</div>
             <div className="text-emerald-400 text-[11px] mt-0.5">ROC-AUC 1.000</div>
           </div>
@@ -105,7 +105,7 @@ export const Overview: React.FC<OverviewProps> = ({ onExploreSimulator, onExplor
             <a
               href={`${import.meta.env.BASE_URL}RESEARCH_PAPER.pdf`}
               download="RESEARCH_PAPER.pdf"
-              className="px-4 py-2.5 rounded-full bg-[#E34A32] hover:bg-[#c93f2a] text-white text-xs font-semibold flex items-center gap-2 shadow-md transition-all active:scale-95"
+              className="px-4 py-2.5 rounded-full bg-[#C23721] hover:bg-[#A82E1B] text-white text-xs font-semibold flex items-center gap-2 shadow-md transition-all active:scale-95"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download Paper (.pdf)</span>
@@ -311,8 +311,8 @@ export const Overview: React.FC<OverviewProps> = ({ onExploreSimulator, onExplor
           },
           {
             term: "Forecasting R²",
-            unit: "0.8425",
-            definition: "Coefficient of determination quantifying the proportion of ground toxic gas variance predicted 1 hour ahead."
+            unit: "0.8400",
+            definition: "Coefficient of determination quantifying the proportion of ground NH₃ variance predicted 1 hour ahead by the Ridge Regression baseline (CO: 0.8411 via LightGBM)."
           },
           {
             term: "Episode Alert F1",

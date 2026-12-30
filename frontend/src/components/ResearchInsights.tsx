@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Compass, 
   Satellite, 
@@ -33,6 +33,15 @@ export const ResearchInsights: React.FC = () => {
   const [citationSearch, setCitationSearch] = useState<string>('');
   const [copiedBibtex, setCopiedBibtex] = useState<boolean>(false);
   const [showBibtexModal, setShowBibtexModal] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!showBibtexModal) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowBibtexModal(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [showBibtexModal]);
 
   const downwindProofData = [
     { sector: 'Ghazipur Downwind (110°-150°)', nh3: 68.4, co: 2.18, surge: '+74.5% Spike', color: '#E34A32' },
@@ -103,7 +112,7 @@ export const ResearchInsights: React.FC = () => {
           <a
             href={`${import.meta.env.BASE_URL}RESEARCH_PAPER.pdf`}
             download="RESEARCH_PAPER.pdf"
-            className="btn-primary px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm hover:opacity-90 active:scale-95 transition-all bg-[#E34A32] text-white rounded-full"
+            className="btn-primary px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm hover:opacity-90 active:scale-95 transition-all bg-[#C23721] text-white rounded-full"
             title="Download the updated 2-column IEEE formatted research paper PDF with native LaTeX equations"
           >
             <Download className="w-3.5 h-3.5" />
@@ -510,10 +519,11 @@ export const ResearchInsights: React.FC = () => {
                 <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
+                  aria-label="Search peer-reviewed citations"
                   placeholder="Search papers, authors, journals..."
                   value={citationSearch}
                   onChange={(e) => setCitationSearch(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 text-xs rounded-full bg-surface-light border border-border-light focus:outline-none focus:border-brand-primary"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs rounded-full bg-surface-light border border-border-light focus:border-brand-primary"
                 />
               </div>
             </div>
@@ -625,18 +635,28 @@ export const ResearchInsights: React.FC = () => {
 
       {/* BibTeX Modal */}
       {showBibtexModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="bibtex-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowBibtexModal(false);
+          }}
+        >
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-black/10 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-full bg-brand-primary/10 text-brand-primary flex items-center justify-center">
-                  <BookOpen className="w-4 h-4" />
+                  <BookOpen className="w-4 h-4" aria-hidden="true" />
                 </div>
-                <h3 className="text-lg font-bold text-text-primary">BibTeX Citation</h3>
+                <h3 id="bibtex-modal-title" className="text-lg font-bold text-text-primary">BibTeX Citation</h3>
               </div>
               <button
+                type="button"
+                aria-label="Close BibTeX citation dialog"
                 onClick={() => setShowBibtexModal(false)}
-                className="w-7 h-7 rounded-full bg-surface-light text-text-muted hover:text-text-primary flex items-center justify-center text-sm font-bold"
+                className="w-7 h-7 rounded-full bg-surface-light text-text-muted hover:text-text-primary flex items-center justify-center text-sm font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -655,8 +675,9 @@ export const ResearchInsights: React.FC = () => {
                 {copiedBibtex ? '✓ Copied to clipboard!' : 'Click button to copy'}
               </span>
               <button
+                type="button"
                 onClick={handleCopyBibtex}
-                className="btn-primary px-4 py-2 text-xs font-semibold flex items-center gap-1.5 bg-[#E34A32] text-white rounded-full hover:opacity-90 transition-all"
+                className="btn-primary px-4 py-2 text-xs font-semibold flex items-center gap-1.5 bg-[#C23721] text-white rounded-full hover:opacity-90 transition-all cursor-pointer"
               >
                 {copiedBibtex ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedBibtex ? 'Copied!' : 'Copy BibTeX'}</span>

@@ -9,7 +9,8 @@ export const HealthAdvisory: React.FC = () => {
   const [simCo] = useState<number>(2.8);
   const [simPm] = useState<number>(185.0);
   const [windDir, setWindDir] = useState<number>(130);
-  const [recipient, setRecipient] = useState<string>('+91-9876543210');
+  const [recipient, setRecipient] = useState<string>('');
+  const [simConsent, setSimConsent] = useState<boolean>(false);
   const [dispatched, setDispatched] = useState<boolean>(false);
 
   // Compute Risk Score
@@ -49,8 +50,9 @@ export const HealthAdvisory: React.FC = () => {
   const safeZones = neighborhoodRankings.filter((n) => n.status.includes('Safe'));
 
   const handleDispatch = () => {
+    if (!simConsent) return;
     setDispatched(true);
-    setTimeout(() => setDispatched(false), 4500);
+    setTimeout(() => setDispatched(false), 5500);
   };
 
   const smsText = `🚨 [DELHI-EPCA / GHAZIPUR ADVISORY] Risk Score: ${finalScore}/100 (${
@@ -75,8 +77,11 @@ export const HealthAdvisory: React.FC = () => {
           Public Health <span className="font-serif-italic font-normal text-brand-primary">Early-Warning System</span>
         </h2>
         <p className="text-text-secondary text-sm mt-1 max-w-2xl">
-          Translating complex machine learning gas plume forecasts into actionable clinical advisories, safe-zone routing, and automated resident broadcasts.
+          Translating machine learning gas plume forecasts into illustrative clinical advisories, safe-zone routing concepts, and simulated alert previews.
         </p>
+        <div className="mt-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs leading-relaxed">
+          <strong>Medical &amp; Emergency Disclaimer:</strong> This page is an academic simulation prototype — <strong>not</strong> medical advice or an official emergency alert service. Hospital bed counts, oxygen capacities, and clean-air metrics below are illustrative placeholders and may not reflect live availability. For real emergencies in Delhi, call <strong>108 / 102</strong> or check official CPCB / DPCC advisories.
+        </div>
       </div>
 
       {/* Comprehensive Landfill Gas Identification, Human Impact & Protection Matrix */}
@@ -209,11 +214,12 @@ export const HealthAdvisory: React.FC = () => {
 
           <div className="space-y-3">
             <div>
-              <label className="text-xs text-text-muted font-medium">Select Resident Profile:</label>
+              <label htmlFor="persona-select" className="text-xs text-text-muted font-medium">Select Resident Profile:</label>
               <select
+                id="persona-select"
                 value={profile}
                 onChange={(e) => setProfile(e.target.value)}
-                className="w-full mt-1 px-3.5 py-2 rounded-xl bg-surface-light border border-border-light text-sm font-medium text-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary"
+                className="w-full mt-1 px-3.5 py-2 rounded-xl bg-surface-light border border-border-light text-sm font-medium text-text-primary focus:ring-2 focus:ring-brand-primary"
               >
                 <option>General Public</option>
                 <option>Asthma & Respiratory Patients</option>
@@ -224,8 +230,9 @@ export const HealthAdvisory: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-xs text-text-muted font-medium">Simulated NH₃ (µg/m³):</label>
+              <label htmlFor="health-nh3-slider" className="text-xs text-text-muted font-medium">Simulated NH₃ (µg/m³):</label>
               <input
+                id="health-nh3-slider"
                 type="range"
                 min="10"
                 max="180"
@@ -237,8 +244,9 @@ export const HealthAdvisory: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-xs text-text-muted font-medium">Plume Wind Direction (°):</label>
+              <label htmlFor="health-wind-slider" className="text-xs text-text-muted font-medium">Plume Wind Direction (°):</label>
               <input
+                id="health-wind-slider"
                 type="range"
                 min="0"
                 max="360"
@@ -369,7 +377,7 @@ export const HealthAdvisory: React.FC = () => {
               <span>Dynamic "Safe Escape Route" Navigator</span>
             </h3>
             <p className="text-xs text-text-secondary mt-1">
-              Active downwind plume avoidance vectors directing vulnerable populations to certified upwind green buffer zones.
+              Illustrative downwind plume avoidance vectors toward upwind green buffer zones (model estimates; verify local conditions before travel).
             </p>
           </div>
 
@@ -520,34 +528,57 @@ export const HealthAdvisory: React.FC = () => {
       </div>
 
       {/* SMS Alert Dispatch Simulator */}
-      <div className="card-dark p-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+      <div className="card-dark p-8 space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div className="space-y-1">
             <h3 className="text-xl font-semibold text-white flex items-center gap-2">
-              <Send className="w-5 h-5 text-brand-accent" />
-              <span>Automated Emergency Broadcast Dispatcher</span>
+              <Send className="w-5 h-5 text-brand-accent" aria-hidden="true" />
+              <span>Emergency Broadcast Payload Simulator (Offline Demo)</span>
             </h3>
-            <p className="text-white/70 text-xs mt-1">
-              Live payload generator transmitting instant push/SMS advisories to registered residents in impacted wards.
+            <p className="text-white/80 text-xs max-w-xl leading-relaxed">
+              Preview only — <strong>no real SMS or push notification is sent</strong>. Entering a
+              phone number is optional and stays strictly in your browser memory. Nothing is
+              transmitted or stored on any server.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="sms-recipient-input" className="sr-only">
+              Optional demo recipient phone number (not transmitted)
+            </label>
             <input
-              type="text"
+              id="sms-recipient-input"
+              type="tel"
               value={recipient}
               onChange={(e) => setRecipient(e.target.value)}
-              className="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-mono text-white focus:outline-none"
-              placeholder="+91-XXXXX"
+              className="px-3.5 py-2 rounded-full bg-white/10 border border-white/25 text-xs font-mono text-white placeholder:text-white/50"
+              placeholder="Optional demo label (e.g. Demo)"
+              autoComplete="off"
             />
             <button
+              type="button"
               onClick={handleDispatch}
-              className="btn-brand px-5 py-2 text-xs font-semibold flex items-center gap-1.5"
+              disabled={!simConsent}
+              className="btn-brand px-5 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Send className="w-3.5 h-3.5" />
-              <span>Dispatch SMS</span>
+              <Send className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Preview Simulation</span>
             </button>
           </div>
         </div>
+
+        {/* Unchecked explicit consent checkbox (data minimization & clear disclosure) */}
+        <label className="flex items-start gap-2.5 text-xs text-white/80 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={simConsent}
+            onChange={(e) => setSimConsent(e.target.checked)}
+            className="w-4 h-4 mt-0.5 accent-[#C23721] cursor-pointer flex-shrink-0"
+          />
+          <span>
+            I understand this is a local browser-only simulation, no real SMS will be delivered, and
+            I do not need to enter real personal contact information.
+          </span>
+        </label>
 
         {/* Message Payload Box */}
         <div className="p-4 rounded-2xl bg-white/5 border border-white/10 font-mono text-xs text-white/90 leading-relaxed">
@@ -555,9 +586,16 @@ export const HealthAdvisory: React.FC = () => {
         </div>
 
         {dispatched && (
-          <div className="p-4 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2 animate-fade-in">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>Emergency broadcast SMS successfully delivered to <strong>{recipient}</strong> via Cloud Gateway.</span>
+          <div
+            role="status"
+            className="p-4 rounded-2xl bg-sky-500/20 border border-sky-400/40 text-sky-100 text-xs flex items-center gap-2 animate-fade-in"
+          >
+            <CheckCircle2 className="w-4 h-4 text-sky-300 flex-shrink-0" aria-hidden="true" />
+            <span>
+              <strong>Simulation complete:</strong> Payload previewed locally
+              {recipient.trim() ? ` for "${recipient.trim()}"` : ''}. No message was transmitted and
+              no data left your browser.
+            </span>
           </div>
         )}
       </div>
@@ -603,11 +641,11 @@ export const HealthAdvisory: React.FC = () => {
             whatItShows: "Enables instant 1-click hospital triage and ambulance routing for acute toxic gas inhalation casualties."
           },
           {
-            name: "Automated Emergency Broadcast SMS Dispatcher",
+            name: "Simulated Emergency Broadcast Payload Preview",
             type: "Control",
-            description: "Live CAP-compliant emergency broadcast generator with recipient telephone input, live SMS preview box, and instant dispatch simulation button.",
-            axesOrEncoding: "Monospace text payload displaying risk score, forecasted NH₃ spikes, downwind plume warning, and clinical directives with green confirmation toast.",
-            whatItShows: "Simulates automated municipal early warning broadcast delivery directly to community mobile devices."
+            description: "Local browser-only emergency message preview with optional demo label input, explicit simulation acknowledgement checkbox, and preview button (no real SMS sent).",
+            axesOrEncoding: "Monospace text payload displaying risk score, simulated NH₃ spikes, downwind plume warning, and advisory text.",
+            whatItShows: "Demonstrates how an automated municipal early warning payload could be structured."
           }
         ]}
         interactiveControls={[
