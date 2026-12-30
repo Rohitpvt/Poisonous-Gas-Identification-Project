@@ -1,8 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Circle, Polygon, Tooltip } from 'react-leaflet';
 import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import {
   LANDFILL_SITES,
+  SITE_BY_ID,
   RECEPTOR_NEIGHBORHOODS,
   SATELLITE_PLUMES,
   SAFE_ESCAPE_ZONES
@@ -164,10 +166,17 @@ export const GisMap: React.FC<GisMapProps> = ({ onOpenConsentSettings }) => {
     });
   }, [windAngle, windSpeed]);
 
-  const currentlyExposedCount = exposedNeighborhoods.filter((n) => n.isExposed).length;
-  const totalExposedPopulation = exposedNeighborhoods
-    .filter((n) => n.isExposed)
-    .reduce((sum, n) => sum + (n.population || 0), 0);
+  const { currentlyExposedCount, totalExposedPopulation } = useMemo(() => {
+    let count = 0;
+    let pop = 0;
+    for (const n of exposedNeighborhoods) {
+      if (n.isExposed) {
+        count += 1;
+        pop += n.population || 0;
+      }
+    }
+    return { currentlyExposedCount: count, totalExposedPopulation: pop };
+  }, [exposedNeighborhoods]);
 
   // Quick Preset Scenarios
   const handleScenarioChange = (scenarioKey: string) => {
@@ -191,7 +200,7 @@ export const GisMap: React.FC<GisMapProps> = ({ onOpenConsentSettings }) => {
     }
   };
 
-  const currentSelectedSite = LANDFILL_SITES.find((s) => s.id === selectedSiteId) || LANDFILL_SITES[0];
+  const currentSelectedSite = SITE_BY_ID.get(selectedSiteId) || LANDFILL_SITES[0];
 
   return (
     <div className="space-y-6 animate-fade-in text-text-primary">

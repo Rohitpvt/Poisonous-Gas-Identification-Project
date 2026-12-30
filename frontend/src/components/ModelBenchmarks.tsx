@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { REGRESSION_METRICS, CLASSIFICATION_METRICS } from '../data/constants';
+import React, { useMemo, useState } from 'react';
+import { REGRESSION_METRICS, REGRESSION_BY_GAS, CLASSIFICATION_METRICS } from '../data/constants';
 import { Cpu, Award, CheckCircle2, BarChart2, ShieldCheck, Sparkles } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
 import { PageDescriptionCard } from './PageDescriptionCard';
@@ -7,6 +7,11 @@ import { PageDescriptionCard } from './PageDescriptionCard';
 export const ModelBenchmarks: React.FC = () => {
   const [taskTab, setTaskTab] = useState<'regression' | 'classification'>('regression');
   const [selectedGasFilter, setSelectedGasFilter] = useState<string>('All Gases');
+
+  const filteredRegressionMetrics = useMemo(() => {
+    if (selectedGasFilter === 'All Gases') return REGRESSION_METRICS;
+    return REGRESSION_BY_GAS.get(selectedGasFilter) ?? REGRESSION_METRICS.filter((m) => m.target.startsWith(selectedGasFilter));
+  }, [selectedGasFilter]);
 
   const gasSummaryChartData = [
     { name: 'PM2.5', bestR2: 0.9293, bestModel: 'LightGBM' },
@@ -144,9 +149,7 @@ export const ModelBenchmarks: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border-light">
-                  {REGRESSION_METRICS.filter(
-                    (m) => selectedGasFilter === 'All Gases' || m.target.startsWith(selectedGasFilter)
-                  ).map((m, i) => (
+                  {filteredRegressionMetrics.map((m, i) => (
                     <tr key={i} className={`hover:bg-surface-light/50 transition-colors ${m.isBest ? 'bg-emerald-50/50' : ''}`}>
                       <td className="py-3.5 px-4 font-semibold text-text-primary flex items-center gap-2">
                         {m.isBest && <Award className="w-4 h-4 text-emerald-600" />}

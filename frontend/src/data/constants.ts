@@ -597,3 +597,24 @@ export const PIML_FORMULATIONS = {
   },
   collinearRidgeRationale: 'For highly collinear volatile aromatic hydrocarbons (Benzene, NH3), L2-regularized Ridge Regression (α=1.0) achieves champion performance (R² = 0.9002 for Benzene, R² = 0.8462 for NH3) by preventing gradient boosting trees from overfitting to co-dependent transient turbulence spikes.'
 };
+
+// Pre-built O(1) lookup indexes and precomputed search text (built once at module load)
+export const SITE_BY_ID = new Map<string, LandfillSite>(
+  LANDFILL_SITES.map((site) => [site.id, site])
+);
+
+export const REGRESSION_BY_GAS = new Map<string, ModelMetric[]>();
+for (const metric of REGRESSION_METRICS) {
+  const gasKey = metric.target.split(' ')[0];
+  const existing = REGRESSION_BY_GAS.get(gasKey);
+  if (existing) {
+    existing.push(metric);
+  } else {
+    REGRESSION_BY_GAS.set(gasKey, [metric]);
+  }
+}
+
+export const CITATIONS_WITH_SEARCH = PEER_REVIEWED_CITATIONS.map((item) => ({
+  item,
+  searchText: `${item.title} ${item.authors} ${item.journal} ${item.keyFinding}`.toLowerCase(),
+}));

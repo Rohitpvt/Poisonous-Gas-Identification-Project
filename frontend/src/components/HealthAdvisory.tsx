@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { RECEPTOR_NEIGHBORHOODS, EMERGENCY_HOSPITALS, SAFE_ESCAPE_ZONES } from '../data/constants';
 import { ShieldAlert, Send, CheckCircle2, Users, MapPin, ShieldCheck, Compass, Navigation as NavigationIcon, ArrowRight, Hospital, Ambulance, PhoneCall } from 'lucide-react';
 import { PageDescriptionCard } from './PageDescriptionCard';
@@ -32,22 +32,27 @@ export const HealthAdvisory: React.FC = () => {
   const isEmergency = finalScore >= 80;
   const isHigh = finalScore >= 60 && finalScore < 80;
 
-  // Neighborhood Exposure Calculation
-  const neighborhoodRankings = RECEPTOR_NEIGHBORHOODS.map((r) => {
-    const angleDiff = Math.abs(windDir - r.bearing);
-    const minAngle = Math.min(angleDiff, 360 - angleDiff);
-    const alignment = Math.max(0, Math.cos((minAngle * Math.PI) / 180));
-    const distanceDecay = 1.0 / (1.0 + Math.pow(r.distanceKm, 1.3));
-    const threatScore = Math.round(Math.min(100.0, alignment * 85.0 * distanceDecay * 1.8));
+  // Neighborhood Exposure Calculation (memoized by windDir so unrelated slider/input edits do not re-sort)
+  const { neighborhoodRankings, safeZones } = useMemo(() => {
+    const rankings = RECEPTOR_NEIGHBORHOODS.map((r) => {
+      const angleDiff = Math.abs(windDir - r.bearing);
+      const minAngle = Math.min(angleDiff, 360 - angleDiff);
+      const alignment = Math.max(0, Math.cos((minAngle * Math.PI) / 180));
+      const distanceDecay = 1.0 / (1.0 + Math.pow(r.distanceKm, 1.3));
+      const threatScore = Math.round(Math.min(100.0, alignment * 85.0 * distanceDecay * 1.8));
 
-    let status = '🟢 Safe Upwind Buffer';
-    if (threatScore > 50) status = '🔴 Direct Plume Threat';
-    else if (threatScore > 25) status = '🟠 Elevated Dispersion';
+      let status = '🟢 Safe Upwind Buffer';
+      if (threatScore > 50) status = '🔴 Direct Plume Threat';
+      else if (threatScore > 25) status = '🟠 Elevated Dispersion';
 
-    return { ...r, threatScore, status };
-  }).sort((a, b) => b.threatScore - a.threatScore);
+      return { ...r, threatScore, status };
+    }).sort((a, b) => b.threatScore - a.threatScore);
 
-  const safeZones = neighborhoodRankings.filter((n) => n.status.includes('Safe'));
+    return {
+      neighborhoodRankings: rankings,
+      safeZones: rankings.filter((n) => n.status.includes('Safe')),
+    };
+  }, [windDir]);
 
   const handleDispatch = () => {
     if (!simConsent) return;

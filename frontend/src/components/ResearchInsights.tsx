@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Compass, 
   Satellite, 
@@ -21,7 +21,7 @@ import {
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
 import { PageDescriptionCard } from './PageDescriptionCard';
 import { 
-  PEER_REVIEWED_CITATIONS, 
+  CITATIONS_WITH_SEARCH, 
   SATELLITE_VS_INVENTORY_DATA, 
   PIML_FORMULATIONS
 } from '../data/constants';
@@ -80,15 +80,16 @@ export const ResearchInsights: React.FC = () => {
     setTimeout(() => setCopiedBibtex(false), 2500);
   };
 
-  const filteredCitations = PEER_REVIEWED_CITATIONS.filter((item: PeerReviewedCitation) => {
-    const matchesTier = citationTierFilter === 'ALL' || item.tier === citationTierFilter;
-    const matchesSearch = 
-      item.title.toLowerCase().includes(citationSearch.toLowerCase()) ||
-      item.authors.toLowerCase().includes(citationSearch.toLowerCase()) ||
-      item.journal.toLowerCase().includes(citationSearch.toLowerCase()) ||
-      item.keyFinding.toLowerCase().includes(citationSearch.toLowerCase());
-    return matchesTier && matchesSearch;
-  });
+  const filteredCitations = useMemo(() => {
+    const query = citationSearch.trim().toLowerCase();
+    return CITATIONS_WITH_SEARCH
+      .filter(({ item, searchText }) => {
+        const matchesTier = citationTierFilter === 'ALL' || item.tier === citationTierFilter;
+        const matchesSearch = !query || searchText.includes(query);
+        return matchesTier && matchesSearch;
+      })
+      .map(({ item }) => item);
+  }, [citationTierFilter, citationSearch]);
 
   return (
     <div className="space-y-8 animate-fade-in">

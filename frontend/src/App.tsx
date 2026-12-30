@@ -1,16 +1,43 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { Navigation } from './components/Navigation';
 import { Overview } from './components/Overview';
-import { GisMap } from './components/GisMap';
-import { EdaStudio } from './components/EdaStudio';
-import { ModelBenchmarks } from './components/ModelBenchmarks';
-import { ExplainableAi } from './components/ExplainableAi';
-import { PlumeSimulator } from './components/PlumeSimulator';
-import { HealthAdvisory } from './components/HealthAdvisory';
-import { ResearchInsights } from './components/ResearchInsights';
-import { LegalPages, type LegalSection } from './components/LegalPages';
+import type { LegalSection } from './components/LegalPages';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { Flame } from 'lucide-react';
+
+// Lazy-load secondary tabs so initial paint does not download Leaflet, Recharts, or secondary views
+const GisMap = lazy(() => import('./components/GisMap').then((m) => ({ default: m.GisMap })));
+const EdaStudio = lazy(() =>
+  import('./components/EdaStudio').then((m) => ({ default: m.EdaStudio }))
+);
+const ModelBenchmarks = lazy(() =>
+  import('./components/ModelBenchmarks').then((m) => ({ default: m.ModelBenchmarks }))
+);
+const ExplainableAi = lazy(() =>
+  import('./components/ExplainableAi').then((m) => ({ default: m.ExplainableAi }))
+);
+const PlumeSimulator = lazy(() =>
+  import('./components/PlumeSimulator').then((m) => ({ default: m.PlumeSimulator }))
+);
+const HealthAdvisory = lazy(() =>
+  import('./components/HealthAdvisory').then((m) => ({ default: m.HealthAdvisory }))
+);
+const ResearchInsights = lazy(() =>
+  import('./components/ResearchInsights').then((m) => ({ default: m.ResearchInsights }))
+);
+const LegalPages = lazy(() =>
+  import('./components/LegalPages').then((m) => ({ default: m.LegalPages }))
+);
+
+const TabFallback: React.FC = () => (
+  <div
+    className="card-elevated p-10 text-center text-sm text-text-secondary"
+    role="status"
+    aria-live="polite"
+  >
+    Loading section…
+  </div>
+);
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>('overview');
@@ -39,30 +66,32 @@ export const App: React.FC = () => {
         tabIndex={-1}
         className="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-32 sm:pt-36 pb-16 flex-1 focus:outline-none"
       >
-        {activeTab === 'overview' && (
-          <Overview
-            onExploreSimulator={() => setActiveTab('simulator')}
-            onExploreMap={() => setActiveTab('gis-map')}
-            onExploreInsights={() => setActiveTab('insights')}
-          />
-        )}
-        {activeTab === 'insights' && <ResearchInsights />}
-        {activeTab === 'gis-map' && (
-          <GisMap onOpenConsentSettings={() => setConsentModalOpen(true)} />
-        )}
-        {activeTab === 'eda' && <EdaStudio />}
-        {activeTab === 'models' && <ModelBenchmarks />}
-        {activeTab === 'shap' && <ExplainableAi />}
-        {activeTab === 'simulator' && <PlumeSimulator />}
-        {activeTab === 'advisory' && <HealthAdvisory />}
-        {activeTab === 'legal' && (
-          <LegalPages
-            section={legalSection}
-            onChangeSection={setLegalSection}
-            onBack={() => setActiveTab('overview')}
-            onOpenConsentSettings={() => setConsentModalOpen(true)}
-          />
-        )}
+        <Suspense fallback={<TabFallback />}>
+          {activeTab === 'overview' && (
+            <Overview
+              onExploreSimulator={() => setActiveTab('simulator')}
+              onExploreMap={() => setActiveTab('gis-map')}
+              onExploreInsights={() => setActiveTab('insights')}
+            />
+          )}
+          {activeTab === 'insights' && <ResearchInsights />}
+          {activeTab === 'gis-map' && (
+            <GisMap onOpenConsentSettings={() => setConsentModalOpen(true)} />
+          )}
+          {activeTab === 'eda' && <EdaStudio />}
+          {activeTab === 'models' && <ModelBenchmarks />}
+          {activeTab === 'shap' && <ExplainableAi />}
+          {activeTab === 'simulator' && <PlumeSimulator />}
+          {activeTab === 'advisory' && <HealthAdvisory />}
+          {activeTab === 'legal' && (
+            <LegalPages
+              section={legalSection}
+              onChangeSection={setLegalSection}
+              onBack={() => setActiveTab('overview')}
+              onOpenConsentSettings={() => setConsentModalOpen(true)}
+            />
+          )}
+        </Suspense>
       </main>
 
       {/* Studio Footer with Legal Links & Transparent Entity Details */}
