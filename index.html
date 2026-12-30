@@ -5,12 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏭</text></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LandfillPlume-AI | Precision Air Intelligence</title>
-    <!-- Google Fonts: Inter & Instrument Serif (SIL Open Font License 1.1) -->
+    <!-- Google Fonts: Inter & Instrument Serif (SIL Open Font License 1.1) — non-blocking load -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script type="module" crossorigin src="./assets/index-CrgWr2dD.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CCT21NQt.css">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&display=swap">
+    </noscript>
+    <script type="module" crossorigin src="./assets/index-B0hDSGqZ.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-N_KwHIsy.css">
   </head>
   <body class="bg-background text-text-primary antialiased selection:bg-brand-primary selection:text-white">
     <div id="root"></div>
